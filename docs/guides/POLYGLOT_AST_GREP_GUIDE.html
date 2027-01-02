@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>2. 13-Language Budgeted AST Search (zqk grep) - ZQK Core Documentation</title>
+  <link rel="stylesheet" href="../../assets/style.css?v=886e58a9">
+  <link rel="icon" type="image/svg+xml" href="../../assets/zqk-logo.svg?v=4bdd3a39">
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'dark',
+      themeVariables: {
+        darkMode: true,
+        background: '#0d1117',
+        primaryColor: '#1f6feb',
+        primaryTextColor: '#c9d1d9',
+        primaryBorderColor: '#30363d',
+        lineColor: '#58a6ff',
+        secondaryColor: '#161b22',
+        tertiaryColor: '#0d1117'
+      }
+    });
+
+    async function initMermaid() {
+      const els = document.querySelectorAll('.mermaid, pre code.language-mermaid');
+      if (!els.length) return;
+      document.querySelectorAll('pre code.language-mermaid').forEach(el => {
+        const pre = el.parentElement;
+        pre.className = 'mermaid';
+        pre.textContent = el.textContent;
+      });
+      try {
+        await mermaid.run({ querySelector: '.mermaid' });
+      } catch (err) {
+        console.warn('Mermaid rendering:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initMermaid);
+    } else {
+      initMermaid();
+    }
+  </script>
+
+</head>
+<body data-root-rel="../../">
+  <header class="header">
+    <div class="nav-container">
+      <div class="brand">
+        <a href="../../index.html" class="logo">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="28" height="28" class="logo-mark">
+  <defs>
+    <filter id="cursor-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="1.5" flood-color="#00e676" flood-opacity="0.8"/>
+    </filter>
+  </defs>
+  <!-- Background icon frame -->
+  <rect width="100" height="100" rx="22" fill="#05070a" stroke="#1f2937" stroke-width="1.5"/>
+  <!-- ZQK glyphs in pure vector geometry fill-rule evenodd for Q hole -->
+  <path d="M54.70,35.38 L59.41,35.38 L59.41,44.46 L59.74,44.46 L59.74,44.12 L60.08,44.12 L60.08,43.78 L60.75,43.45 L60.75,42.78 L61.09,42.78 L61.09,42.44 L61.76,42.10 L61.76,41.43 L62.10,41.43 L62.10,41.10 L62.43,41.10 L62.43,40.76 L63.10,40.42 L63.10,39.75 L63.44,39.75 L63.44,39.42 L63.78,39.42 L63.78,39.08 L64.45,38.74 L64.45,38.07 L64.78,38.07 L64.78,37.74 L65.46,37.40 L65.46,36.73 L65.79,36.73 L65.79,36.39 L66.13,36.39 L66.13,36.06 L66.46,36.06 L66.80,35.38 L71.84,35.38 L71.84,35.72 L71.50,35.72 L71.50,36.39 L71.17,36.39 L71.17,36.73 L70.83,36.73 L70.83,37.06 L70.16,37.40 L70.16,38.07 L69.82,38.07 L69.82,38.41 L69.49,38.41 L69.49,38.74 L68.82,39.08 L68.82,39.75 L68.48,39.75 L68.48,40.09 L68.14,40.09 L68.14,40.42 L67.47,40.76 L67.47,41.43 L67.14,41.43 L67.14,41.77 L66.80,41.77 L66.80,42.10 L66.13,42.44 L66.13,43.11 L65.79,43.11 L65.79,43.45 L65.46,43.45 L65.46,43.78 L64.78,44.12 L64.78,45.13 L65.12,45.13 L65.12,45.80 L65.46,45.80 L65.46,46.47 L65.79,46.47 L65.79,47.14 L66.13,47.14 L66.46,48.49 L67.14,48.82 L67.14,49.50 L67.47,49.50 L67.47,50.17 L67.81,50.17 L67.81,50.84 L68.14,50.84 L68.14,51.51 L68.48,51.51 L68.82,52.86 L69.49,53.19 L69.49,53.86 L69.82,53.86 L69.82,54.54 L70.16,54.54 L70.16,55.21 L70.50,55.21 L70.50,55.88 L70.83,55.88 L71.17,57.22 L71.84,57.56 L72.18,58.90 L67.14,58.90 L67.14,58.57 L66.80,58.57 L66.80,57.90 L66.46,57.90 L66.46,57.22 L66.13,57.22 L66.13,56.55 L65.79,56.55 L65.79,55.88 L65.46,55.88 L65.46,55.21 L64.78,54.87 L64.78,54.20 L64.45,54.20 L64.45,53.53 L64.11,53.53 L64.11,52.86 L63.78,52.86 L63.78,52.18 L63.44,52.18 L63.44,51.51 L63.10,51.51 L63.10,50.84 L62.77,50.84 L62.77,50.17 L62.43,50.17 L62.43,49.50 L62.10,49.50 L62.10,48.82 L61.76,48.82 L61.76,48.49 L61.42,48.49 L61.42,48.82 L61.09,48.82 L61.09,49.16 L60.42,49.50 L60.42,50.17 L60.08,50.17 L60.08,50.50 L59.41,50.84 L59.41,58.90 L54.70,58.90Z M8.00,54.87 L8.34,54.87 L8.34,54.20 L9.01,53.86 L9.01,53.19 L9.68,52.86 L9.68,52.18 L10.35,51.85 L10.35,51.18 L11.02,50.84 L11.02,50.17 L11.70,49.83 L11.70,49.16 L12.37,48.82 L12.37,48.15 L13.04,47.82 L13.04,47.14 L13.38,47.14 L13.38,46.81 L13.71,46.81 L13.71,46.14 L14.05,46.14 L14.05,45.80 L14.72,45.46 L14.72,44.79 L15.39,44.46 L15.39,43.78 L16.06,43.45 L16.06,42.78 L16.74,42.44 L16.74,41.77 L17.41,41.43 L17.41,40.76 L17.74,40.76 L17.74,40.42 L18.08,40.42 L18.08,39.75 L18.42,39.75 L18.42,39.42 L8.34,39.42 L8.34,35.38 L24.13,35.38 L24.13,39.42 L23.79,39.42 L23.79,40.09 L23.12,40.42 L23.12,41.10 L22.45,41.43 L22.45,42.10 L22.11,42.10 L22.11,42.44 L21.44,42.78 L21.44,43.45 L20.77,43.78 L20.77,44.46 L20.10,44.79 L20.10,45.46 L19.76,45.46 L19.76,45.80 L19.09,46.14 L19.09,46.81 L18.42,47.14 L18.42,47.82 L17.74,48.15 L17.74,48.82 L17.41,48.82 L17.41,49.16 L16.74,49.50 L16.74,50.17 L16.06,50.50 L16.06,51.18 L15.73,51.18 L15.73,51.51 L15.39,51.51 L15.39,52.18 L15.06,52.18 L15.06,52.52 L14.38,52.86 L14.38,53.53 L13.71,53.86 L13.71,54.54 L13.38,54.54 L13.38,54.87 L24.46,54.87 L24.46,58.90 L8.00,58.90Z M31.18,42.78 L31.52,42.78 L31.86,40.09 L32.19,40.09 L32.19,39.42 L32.53,39.42 L32.86,38.07 L33.20,38.07 L33.20,37.74 L33.54,37.74 L33.54,37.40 L33.87,37.40 L33.87,37.06 L34.21,37.06 L34.21,36.73 L34.54,36.73 L34.88,36.06 L35.55,36.06 L35.55,35.72 L36.22,35.72 L36.22,35.38 L37.23,35.38 L37.23,35.05 L41.26,35.05 L41.26,35.38 L43.28,35.72 L43.28,36.06 L43.62,36.06 L43.95,36.73 L44.62,36.73 L44.62,37.06 L44.96,37.06 L44.96,37.74 L45.63,38.07 L45.63,38.74 L45.97,38.74 L45.97,39.42 L46.30,39.42 L46.30,40.09 L46.64,40.09 L46.64,41.10 L46.98,41.10 L46.98,42.44 L47.31,42.44 L47.31,45.46 L47.65,45.46 L47.65,49.16 L47.31,49.16 L47.31,51.85 L46.98,51.85 L46.98,53.19 L46.64,53.19 L46.30,55.21 L45.97,55.21 L45.97,55.88 L45.30,56.22 L45.30,56.89 L44.96,56.89 L44.96,57.22 L44.62,57.22 L44.29,57.90 L43.62,57.90 L43.62,58.23 L43.95,58.23 L43.95,58.57 L44.29,58.57 L44.29,58.90 L44.62,58.90 L44.62,59.24 L44.96,59.24 L44.96,59.58 L45.30,59.58 L45.30,59.91 L45.63,59.91 L45.63,60.25 L46.30,60.58 L46.30,61.26 L45.97,61.26 L45.63,61.93 L44.96,61.93 L44.96,62.26 L44.62,62.26 L44.29,62.94 L43.62,62.94 L43.62,63.27 L43.28,63.27 L43.28,62.94 L42.94,62.94 L42.94,62.60 L42.61,62.60 L42.61,62.26 L41.94,61.93 L41.94,61.26 L41.60,61.26 L41.60,60.92 L41.26,60.92 L41.26,60.58 L40.93,60.58 L40.93,60.25 L40.59,60.25 L40.59,59.91 L40.26,59.91 L39.92,59.24 L36.90,59.24 L36.90,58.90 L35.89,58.90 L35.55,58.23 L34.88,58.23 L34.88,57.90 L34.54,57.90 L34.54,57.56 L34.21,57.56 L34.21,57.22 L33.87,57.22 L33.87,56.89 L33.54,56.89 L33.54,56.55 L32.86,56.22 L32.86,55.54 L32.53,55.54 L32.53,54.87 L32.19,54.87 L32.19,54.20 L31.86,54.20 L31.52,51.51 L31.18,51.51Z M35.89,43.45 L35.89,50.84 L36.22,50.84 L36.22,52.52 L36.56,52.52 L36.56,53.53 L36.90,53.53 L36.90,53.86 L37.23,53.86 L37.23,54.54 L37.90,54.54 L38.24,55.21 L40.26,55.21 L40.26,54.87 L40.93,54.87 L40.93,54.54 L41.60,54.20 L41.60,53.53 L41.94,53.53 L41.94,52.52 L42.27,52.52 L42.27,51.18 L42.61,51.18 L42.61,43.11 L42.27,43.11 L42.27,41.77 L41.94,41.77 L41.94,40.76 L41.60,40.76 L41.60,40.09 L41.26,40.09 L40.93,39.42 L39.92,39.42 L39.92,39.08 L38.58,39.08 L38.58,39.42 L37.23,39.75 L37.23,40.42 L36.56,40.76 L36.56,41.77 L36.22,41.77 L36.22,43.45Z" fill="#ffffff" fill-rule="evenodd"/>
+  <!-- Terminal cursor prompt _ with emerald green glow -->
+  <path d="M72.51,61.93 L92.00,61.93 L92.00,64.95 L72.51,64.95Z" fill="#00e676" filter="url(#cursor-glow)"/>
+</svg>
+          <span class="logo-text">ZQK <span class="logo-accent">Core</span></span>
+        </a>
+        <span class="badge-tag">Core Workflow</span>
+      </div>
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Search core documentation..." onkeyup="runSearch()">
+        <div id="search-results"></div>
+      </div>
+    </div>
+  </header>
+  <main class="content-container">
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+<div class="sidebar-home"><a href="../../index.html">🏠 Portal Overview</a></div>
+<details class="sidebar-group">
+<summary><span class="group-title">Reference</span><span class="group-count">1</span></summary>
+<ul>
+<li><a href="../../docs/architecture/ARCHITECTURE.html" title="6. Architecture, Security &amp; Apache 2.0 Scope">6. Architecture, Security &amp; Apache 2.0 Scope</a></li>
+</ul>
+</details>
+<details class="sidebar-group">
+<summary><span class="group-title">Team &amp; CI</span><span class="group-count">1</span></summary>
+<ul>
+<li><a href="../../docs/demos/SIXTY_SECOND_CAPABILITY.html" title="5. Measuring Token ROI &amp; CI Compliance">5. Measuring Token ROI &amp; CI Compliance</a></li>
+</ul>
+</details>
+<details class="sidebar-group" open>
+<summary><span class="group-title">Core Workflow</span><span class="group-count">3</span></summary>
+<ul>
+<li><a href="../../docs/onboarding/QUICKSTART.html" title="3. IDE, MCP &amp; Local Ollama Setup">3. IDE, MCP &amp; Local Ollama Setup</a></li>
+<li><a href="../../docs/guides/POLYGLOT_AST_GREP_GUIDE.html" class="active" title="2. 13-Language Budgeted AST Search (zqk grep)">2. 13-Language Budgeted AST Search (zqk grep)</a></li>
+<li><a href="../../docs/onboarding/FIRST_RUN_OBJECT_TUTORIAL.html" title="4. Persistent Task Graph &amp; Pre-Commit Gates">4. Persistent Task Graph &amp; Pre-Commit Gates</a></li>
+</ul>
+</details>
+<details class="sidebar-group">
+<summary><span class="group-title">Start Here</span><span class="group-count">1</span></summary>
+<ul>
+<li><a href="../../docs/onboarding/COMMUNITY_FIRST_RUN.html" title="1. 60-Second Quickstart (zqk prime)">1. 60-Second Quickstart (zqk prime)</a></li>
+</ul>
+</details>
+</nav>
+    </aside>
+    <article class="doc-body">
+      <div class="breadcrumb">
+        <div class="breadcrumb-trail">
+          <a href="../../index.html">Docs</a> &raquo; <span>Core Workflow</span> &raquo; <span class="current">2. 13-Language Budgeted AST Search (zqk grep)</span>
+        </div>
+        <a href="https://github.com/zqk-os/zqk/blob/main/docs/guides/POLYGLOT_AST_GREP_GUIDE.md" class="raw-md-link" title="View canonical Markdown source">Raw .md</a>
+      </div>
+      <div class="markdown-body">
+        <h1>Polyglot <code>zqk grep --ast</code> Structural Code Search Guide</h1>
+<blockquote><p><strong>Audience:</strong> Engineers and autonomous coding agents navigating polyglot repositories (Go, TypeScript/JavaScript, Python, Rust, plus Phase 2 zero-CGO adapters for Java, C#, C/C++, Ruby, and <code>--lang</code> filtering) who need fast, deterministic, token-budgeted structural symbol search without external parsers or CGO.</p></blockquote>
+<hr>
+<h2>1. Architecture Overview</h2>
+<p><code>zqk grep --ast</code> (alias <code>zgrep --ast</code>) executes <strong>100% in-process in pure Go</strong> with zero external <code>ripgrep</code>, CGO, or Tree-Sitter native library dependencies. This preserves single-binary cross-compilation across macOS, Linux, and Windows while delivering deterministic structural symbol extraction across languages.</p>
+<p>At the core of <code>pkg/search</code> is a thread-safe, extension-keyed <strong><code>ASTExtractorRegistry</code></strong> (<code>DefaultASTRegistry()</code>) that dispatches each candidate file to a language-specific <strong><code>ASTExtractor</code></strong> adapter:</p>
+<pre><code class="language-mermaid">flowchart LR
+    CLI[&quot;zqk grep --ast\n(--kind, --recv, -f compact|json)&quot;] --&gt; Walk[&quot;Repo Walker &amp; Filters\n(.gitignore, --lang, --ext, --include/--exclude)&quot;]
+    Walk --&gt; Guard[&quot;Fail-Closed Safety Guards\n(&lt;=4 MiB file, &lt;=64 KiB line, no NUL, no &#x27;..&#x27;)&quot;]
+    Guard --&gt; Reg[&quot;ASTExtractorRegistry\n(DefaultASTRegistry, zero-CGO)&quot;]
+    Reg --&gt; Go[&quot;GoASTExtractor\n(.go via go/parser + go/ast)&quot;]
+    Reg --&gt; TS[&quot;TypeScriptJSExtractor\n(.ts, .tsx, .mts, .cts, .js, .jsx, .mjs, .cjs)&quot;]
+    Reg --&gt; Py[&quot;PythonASTExtractor\n(.py, .pyi via indent + docstring lexer)&quot;]
+    Reg --&gt; Rs[&quot;RustASTExtractor\n(.rs via nested-comment + impl-scope lexer)&quot;]
+    Reg --&gt; Poly[&quot;Built-in Polyglot Adapters\n(C/C++, C#, Java, Kotlin, Swift, Vue, Ruby, PHP, Shell)&quot;]
+    Go --&gt; Sort[&quot;Deterministic Sort &amp; Token Budget\n(Lexicographical order, --max-tokens)&quot;]
+    TS --&gt; Sort
+    Py --&gt; Sort
+    Rs --&gt; Sort
+    Poly --&gt; Sort
+    Sort --&gt; Out[&quot;Formatted Output\n(lines, compact, table, json, yaml)&quot;]</code></pre>
+<h3>How Each Primary Adapter Works</h3>
+<table><thead><tr><th>Adapter</th><th>File Extensions</th><th>Parsing Strategy</th><th>Scope &amp; Receiver Tracking</th></tr></thead><tbody><tr><td><strong>Go</strong> (<code>GoASTExtractor</code>)</td><td><code>.go</code></td><td>Standard library <code>go/parser</code> + <code>go/ast</code> (<code>*ast.FuncDecl</code>, <code>*ast.GenDecl</code>)</td><td>Exact AST receiver unwrapping (<code>*Engine</code> and <code>Engine</code> both match <code>--recv Engine</code>), full <code>Line</code>..<code>EndLine</code> spans</td></tr><tr><td><strong>TypeScript / JavaScript</strong> (<code>TypeScriptJSExtractor</code>)</td><td><code>.ts</code>, <code>.tsx</code>, <code>.mts</code>, <code>.cts</code>, <code>.js</code>, <code>.jsx</code>, <code>.mjs</code>, <code>.cjs</code></td><td>Offset-preserving lexer masking <code>//</code>, <code>/* ... */</code>, quoted strings, and multi-line template literals</td><td>Brace-depth class stack attributing methods (<code>public</code>, <code>private</code>, <code>async</code>, <code>static</code>, <code>get</code>/<code>set</code>, etc.) to their enclosing class</td></tr><tr><td><strong>Python</strong> (<code>PythonASTExtractor</code>)</td><td><code>.py</code>, <code>.pyi</code></td><td>Offset-preserving lexer masking <code>#</code> comments, single/double quotes, and multi-line triple-quoted strings/docstrings</td><td>Indentation-width stack (tabs expanded to 4 spaces) distinguishing top-level <code>def</code>/<code>async def</code> (<code>func</code>) from class-scoped methods (<code>method</code> with <code>Receiver</code>)</td></tr><tr><td><strong>Rust</strong> (<code>RustASTExtractor</code>)</td><td><code>.rs</code></td><td>Offset-preserving lexer masking <code>//</code>, nested <code>/* ... */</code> block comments, strings, and char literals while preserving lifetimes (<code>&#x27;a</code>, <code>&#x27;static</code>)</td><td>Brace-depth <code>impl</code> stack (<code>impl Foo</code> and <code>impl Trait for Foo</code>) attributing <code>fn</code> declarations inside <code>impl</code> blocks as <code>method</code> with <code>Receiver</code></td></tr></tbody></table>
+<blockquote><p><strong>Note:</strong> In addition to the four primary adapters above, <code>DefaultASTRegistry()</code> registers dedicated zero-CGO <code>ASTExtractor</code> adapters for <strong>Kotlin</strong>, <strong>Swift</strong>, <strong>PHP</strong>, and <strong>Shell</strong>, as well as built-in pure-Go extractors for C/C++, C#, Java, Vue.js (<code>.vue</code>), and Ruby.</p></blockquote>
+<hr>
+<h2>2. Supported Language &amp; Symbol Matrix</h2>
+<p>Passing <code>--kind &lt;kind&gt;</code> or <code>--recv &lt;Type&gt;</code> automatically activates AST structural mode even if <code>--ast</code> is omitted.</p>
+<h3>Canonical Symbol Kinds by Language</h3>
+<table><thead><tr><th><code>--kind</code> Value</th><th>Go (<code>.go</code>)</th><th>TypeScript / JS (<code>.ts</code>, <code>.tsx</code>, <code>.mts</code>, <code>.cts</code>, <code>.js</code>, <code>.jsx</code>, <code>.mjs</code>, <code>.cjs</code>)</th><th>Python (<code>.py</code>, <code>.pyi</code>)</th><th>Rust (<code>.rs</code>)</th></tr></thead><tbody><tr><td><code>func</code></td><td>Top-level <code>func</code> (and <code>method</code> via alias)</td><td><code>function</code>, arrow functions (<code>const f = () =&gt;</code>), function expressions, React wrappers</td><td>Top-level <code>def</code> / <code>async def</code> (and <code>method</code> via alias)</td><td>Free <code>fn</code> / <code>async fn</code> / <code>const fn</code> / <code>unsafe fn</code> / <code>extern fn</code> (and <code>method</code> via alias)</td></tr><tr><td><code>method</code></td><td>Receiver methods <code>func (r *T) M()</code></td><td>Class body methods</td><td>Indented <code>def</code> / <code>async def</code> inside <code>class</code></td><td><code>fn</code> inside <code>impl T</code> or <code>impl Trait for T</code></td></tr><tr><td><code>class</code></td><td>Matches <code>struct</code> (via alias)</td><td><code>class</code> / <code>abstract class</code> / <code>export default class</code></td><td><code>class Name:</code> / <code>class Name(Base):</code></td><td>Matches <code>struct</code> (via alias)</td></tr><tr><td><code>struct</code></td><td><code>type S struct { ... }</code></td><td>Matches <code>class</code> (via alias)</td><td>Matches <code>class</code> (via alias)</td><td><code>struct S</code> / <code>pub struct S</code></td></tr><tr><td><code>interface</code></td><td><code>type I interface { ... }</code></td><td><code>interface I { ... }</code></td><td>—</td><td>Matches <code>trait</code> (via alias)</td></tr><tr><td><code>trait</code></td><td>Matches <code>interface</code> (via alias)</td><td>Matches <code>interface</code> (via alias)</td><td>—</td><td><code>trait T</code> / <code>pub unsafe trait T</code></td></tr><tr><td><code>enum</code></td><td>—</td><td><code>enum E</code> / <code>const enum E</code></td><td>—</td><td><code>enum E</code> / <code>pub enum E</code></td></tr><tr><td><code>type</code></td><td><code>type T ...</code> (and <code>struct</code>, <code>interface</code> via alias)</td><td><code>type T = ...</code> (and <code>class</code>, <code>interface</code>, <code>enum</code> via alias)</td><td>Matches <code>class</code> (via alias)</td><td><code>type T = ...</code> (and <code>struct</code>, <code>enum</code>, <code>trait</code> via alias)</td></tr><tr><td><code>var</code> / <code>const</code></td><td>Package-level <code>var</code> / <code>const</code></td><td>—</td><td>—</td><td>—</td></tr><tr><td><code>--recv &lt;Type&gt;</code></td><td>Matches receiver type (leading <code>*</code> stripped)</td><td>Matches enclosing <code>class</code> name</td><td>Matches enclosing <code>class</code> name</td><td>Matches target type of <code>impl</code> / <code>impl Trait for Type</code></td></tr></tbody></table>
+<h3>Phase 2 Polyglot Adapters (zero-CGO)</h3>
+<table><thead><tr><th><code>--lang</code></th><th>Extensions</th><th>Typical <code>--kind</code> hits</th></tr></thead><tbody><tr><td><code>java</code></td><td><code>.java</code></td><td><code>class</code>, <code>interface</code>, <code>enum</code>, <code>method</code>, <code>func</code></td></tr><tr><td><code>csharp</code></td><td><code>.cs</code></td><td><code>class</code>, <code>struct</code>, <code>interface</code>, <code>enum</code>, <code>method</code>, <code>func</code></td></tr><tr><td><code>c</code> / <code>cpp</code></td><td><code>.c</code>, <code>.h</code>, <code>.cpp</code>, <code>.cc</code>, <code>.cxx</code>, <code>.hpp</code>, <code>.hh</code>, <code>.hxx</code></td><td><code>func</code>, <code>struct</code>, <code>enum</code>, <code>type</code> / union aliases</td></tr><tr><td><code>ruby</code></td><td><code>.rb</code></td><td><code>class</code>, <code>module</code>→<code>class</code> alias, <code>method</code>, <code>func</code></td></tr></tbody></table>
+<p><code>--lang</code> accepts comma-separated values and aliases (e.g. <code>ts,js</code>, <code>rb</code>→<code>ruby</code>, <code>cs</code>→<code>csharp</code>). Unsupported values fail closed with the supported list in the error.</p>
+<h3>Cross-Language Kind Aliases</h3>
+<p>To make polyglot repository queries effortless, <code>--kind</code> supports ergonomic cross-language equivalence aliases:</p>
+<ul><li><code>--kind func</code> matches both <code>func</code> and <code>method</code> (use <code>--kind method</code> to restrict strictly to receiver/class/impl methods).</li><li><code>--kind function</code> matches <code>func</code> and <code>method</code>.</li><li><code>--kind struct</code> matches <code>struct</code>, <code>class</code>, <code>record</code>, and <code>union</code>.</li><li><code>--kind class</code> matches <code>class</code>, <code>struct</code>, and <code>record</code>.</li><li><code>--kind interface</code> and <code>--kind trait</code> match each other seamlessly across Go, TypeScript, and Rust.</li><li><code>--kind type</code> matches <code>type</code>, <code>struct</code>, <code>interface</code>, <code>class</code>, <code>enum</code>, <code>trait</code>, <code>record</code>, and <code>union</code>.</li><li><code>--kind any</code> (or omitting <code>--kind</code>) returns all extracted symbol kinds.</li></ul>
+<p>Receiver matching (<code>--recv</code>) strips any leading <code>*</code> from both the filter and the extracted receiver, and honors <code>-i</code> / <code>--ignore-case</code>.</p>
+<hr>
+<h2>3. Kotlin, Swift, PHP &amp; Shell Dedicated Adapters</h2>
+<p>Each dedicated adapter runs 100% in-process in pure Go with offset-preserving comment and string masking, deterministic output ordering, and fail-closed file/line size bounds.</p>
+<table><thead><tr><th>Language</th><th>Extensions &amp; <code>--lang</code></th><th>Extracted Symbol Kinds</th><th><code>--recv &lt;Type&gt;</code></th></tr></thead><tbody><tr><td><strong>Kotlin</strong></td><td><code>.kt</code>, <code>.kts</code> (<code>kotlin</code>, <code>kt</code>, <code>kts</code>)</td><td><code>class</code> (<code>data</code>/<code>sealed</code>/<code>inner</code>/<code>value</code>/<code>enum class</code>/<code>object</code>), <code>interface</code>, <code>type</code> (<code>typealias</code>), <code>func</code>, <code>method</code></td><td>Enclosing class/object or extension receiver (<code>fun Receiver.name</code>)</td></tr><tr><td><strong>Swift</strong></td><td><code>.swift</code> (<code>swift</code>)</td><td><code>class</code> (including <code>actor</code>), <code>struct</code>, <code>enum</code>, <code>interface</code> (<code>protocol</code>), <code>type</code> (<code>typealias</code>), <code>func</code>, <code>method</code></td><td>Enclosing <code>class</code>/<code>struct</code>/<code>enum</code>/<code>actor</code>/<code>extension</code> type</td></tr><tr><td><strong>PHP</strong></td><td><code>.php</code> (<code>php</code>)</td><td><code>class</code> (<code>abstract</code>/<code>final</code>/<code>readonly</code>), <code>interface</code>, <code>trait</code>, <code>enum</code>, <code>func</code>, <code>method</code></td><td>Enclosing <code>class</code>/<code>trait</code>/<code>enum</code> name</td></tr><tr><td><strong>Shell</strong></td><td><code>.sh</code>, <code>.bash</code>, <code>.zsh</code> (<code>shell</code>, <code>sh</code>, <code>bash</code>, <code>zsh</code>)</td><td><code>func</code> (<code>function name</code>, <code>function name()</code>, POSIX <code>name()</code>)</td><td>—</td></tr></tbody></table>
+<table><thead><tr><th>Adapter</th><th>Lexing &amp; Isolation</th><th>Scoping &amp; Declaration Semantics</th></tr></thead><tbody><tr><td><strong>Kotlin</strong> (<code>.kt</code>, <code>.kts</code>)</td><td>Masks <code>//</code> line comments, nested <code>/* ... */</code> block comments, quoted strings, and raw triple-quoted strings (<code>&quot;&quot;&quot;...&quot;&quot;&quot;</code>).</td><td>Extracts <code>class</code> (<code>data</code>, <code>sealed</code>, <code>inner</code>, <code>value</code>, <code>enum class</code>, <code>object</code>), <code>interface</code>, <code>typealias</code>, top-level <code>fun</code>, member methods, and extension functions (<code>fun Receiver.name</code> attributed to <code>Receiver</code>).</td></tr><tr><td><strong>Swift</strong> (<code>.swift</code>)</td><td>Masks <code>//</code> line comments, nested <code>/* ... */</code> block comments, strings, and multiline strings (<code>&quot;&quot;&quot;...&quot;&quot;&quot;</code>).</td><td>Extracts <code>class</code>, <code>struct</code>, <code>enum</code>, <code>protocol</code> (mapped to <code>interface</code>), <code>actor</code> (mapped to <code>class</code>), <code>typealias</code>, top-level <code>func</code>, member methods, and <code>extension Type</code> method scoping.</td></tr><tr><td><strong>PHP</strong> (<code>.php</code>)</td><td>Masks <code>//</code>, <code>#</code>, and <code>/* ... */</code> comments, single/double-quoted strings, and heredoc/nowdoc blocks (<code>&lt;&lt;&lt;EOT</code> / <code>&lt;&lt;&lt;&#x27;EOT&#x27;</code>).</td><td>Extracts <code>class</code> (<code>abstract</code>, <code>final</code>, <code>readonly</code>), <code>interface</code>, <code>trait</code>, <code>enum</code>, top-level <code>function</code>, and class/trait/enum methods with enclosing receiver attribution.</td></tr><tr><td><strong>Shell</strong> (<code>.sh</code>, <code>.bash</code>, <code>.zsh</code>)</td><td>Masks <code>#</code> comments, single/double-quoted strings, and heredoc bodies (<code>&lt;&lt;EOF</code>, <code>&lt;&lt;&#x27;EOF&#x27;</code>, <code>&lt;&lt;-EOF</code>).</td><td>Extracts <code>function name</code>, <code>function name()</code>, and POSIX <code>name()</code> function declarations without false positives inside heredocs or strings.</td></tr></tbody></table>
+<h3>Dedicated Adapter CLI Examples</h3>
+<pre><code class="language-bash"># Kotlin: list member methods and extension functions on OrderRepository
+zqk grep --ast --recv OrderRepository --lang kotlin -f compact
+
+# Kotlin: find data/sealed classes and interfaces across .kt and .kts files
+zqk grep --ast --kind type --lang kt -f compact --max-tokens 2000
+
+# Swift: find all protocols (interfaces) and actor/class declarations
+zqk grep --ast --kind interface --lang swift -f compact
+zqk grep --ast --recv SessionActor --lang swift -f compact
+
+# PHP: inspect traits, enums, and methods on a service class
+zqk grep --ast --kind trait --lang php -f compact
+zqk grep --ast --recv BillingService --lang php -f compact
+
+# Shell: list all shell functions across bash/zsh/POSIX scripts
+zqk grep --ast --kind func --lang shell scripts/ -f compact --max-tokens 2000</code></pre>
+<hr>
+<h2>4. Practical CLI Examples</h2>
+<h3>Go</h3>
+<pre><code class="language-bash"># Find all structs matching &quot;Engine&quot; in compact token-budgeted output
+zqk grep --ast --kind struct &quot;Engine&quot; --lang go -f compact --max-tokens 2000
+
+# List every method defined on the Engine receiver (pointer or value)
+zqk grep --ast --recv Engine pkg/search -f compact
+
+# Find all interfaces in pkg/ excluding test files
+zqk grep --ast --kind interface --lang go --exclude &#x27;*_test.go&#x27; pkg/
+
+# Regex search across function/method names
+zqk grep --ast --kind func -e &#x27;^(New|Build)[A-Z]&#x27; pkg/search</code></pre>
+<h3>TypeScript &amp; JavaScript</h3>
+<pre><code class="language-bash"># Find all exported or internal interfaces and type aliases
+zqk grep --ast --kind interface --lang ts -f compact --max-tokens 2000
+
+# Find all methods on a specific TypeScript/JavaScript class
+zqk grep --ast --recv OrderService --lang ts
+
+# Locate enums across frontend packages in JSON for programmatic inspection
+zqk grep --ast --kind enum --ext .ts,.tsx -f json
+
+# Find React components or arrow functions matching a naming pattern
+zqk grep --ast --kind func &quot;Dashboard&quot; --ext .tsx,.jsx -f compact</code></pre>
+<h3>Python</h3>
+<pre><code class="language-bash"># List all classes across .py and .pyi stub files
+zqk grep --ast --kind class --lang python -f compact --max-tokens 2000
+
+# Inspect all methods on a Python service class (including async def)
+zqk grep --ast --recv PaymentClient --lang python
+
+# Find top-level and class functions matching a regex, case-insensitively
+zqk grep --ast --kind func -i -e &#x27;^validate_&#x27; --lang python</code></pre>
+<h3>Rust</h3>
+<pre><code class="language-bash"># Find all traits and structs in a Rust workspace
+zqk grep --ast --kind trait --lang rust -f compact --max-tokens 2000
+zqk grep --ast --kind struct --lang rust -f compact --max-tokens 2000
+
+# List all methods implemented for a Rust type (inherent impl and trait impl blocks)
+zqk grep --ast --recv Router --lang rust
+
+# Find all enums in src/ formatted as JSON
+zqk grep --ast --kind enum --lang rust src/ -f json</code></pre>
+<h3>Java, C#, C/C++ &amp; Ruby (<code>--lang</code>)</h3>
+<pre><code class="language-bash"># Java classes and methods on a service type
+zqk grep --ast --kind class --lang java -f compact --max-tokens 2000
+zqk grep --ast --recv OrderService --lang java -f compact
+
+# C# interfaces / records and methods
+zqk grep --ast --kind interface --lang csharp -f compact --max-tokens 2000
+zqk grep --ast --recv PaymentClient --lang csharp -f compact
+
+# C/C++ functions and structs (cpp covers C++ headers/sources; c for C)
+zqk grep --ast --kind func --lang cpp -f compact --max-tokens 2000
+zqk grep --ast --kind struct --lang c,cpp &quot;Config&quot; -f compact
+
+# Ruby classes/modules and methods
+zqk grep --ast --kind class --lang ruby -f compact --max-tokens 2000
+zqk grep --ast --recv UserMailer --lang ruby -f compact</code></pre>
+<h3>Polyglot Cross-Language Queries</h3>
+<pre><code class="language-bash"># Find every struct or class named *Config across primary + Phase 2 adapters
+zqk grep --ast --kind struct &quot;Config&quot; -f compact --max-tokens 2000
+
+# Narrow to Java + C# only via --lang
+zqk grep --ast --kind interface &quot;Store&quot; --lang java,csharp -f compact --max-tokens 2000</code></pre>
+<h3>Structured JSON Output (<code>-f json</code>)</h3>
+<p>When piping results into scripts or agent tool loops, <code>-f json</code> returns a deterministic, token-budgeted envelope:</p>
+<pre><code class="language-bash">zqk grep --ast --recv Engine pkg/search -f json --max-tokens 2000</code></pre>
+<pre><code class="language-json">{
+  &quot;matches&quot;: [
+    {
+      &quot;file&quot;: &quot;pkg/search/engine.go&quot;,
+      &quot;line&quot;: 112,
+      &quot;column&quot;: 1,
+      &quot;end_line&quot;: 148,
+      &quot;line_content&quot;: &quot;func (e *Engine) Search(opts SearchOptions) (*SearchResult, error) {&quot;,
+      &quot;symbol_kind&quot;: &quot;method&quot;,
+      &quot;symbol_name&quot;: &quot;Search&quot;,
+      &quot;receiver&quot;: &quot;Engine&quot;
+    }
+  ],
+  &quot;total_matches&quot;: 1,
+  &quot;total_files&quot;: 1,
+  &quot;files_searched&quot;: 42,
+  &quot;duration_ns&quot;: 3120400,
+  &quot;duration_ms&quot;: 3.12,
+  &quot;estimated_tokens&quot;: 118,
+  &quot;truncated&quot;: false
+}</code></pre>
+<hr>
+<h2>5. Token-Budgeting &amp; LLM Context Conservation Best Practices</h2>
+<p>Raw shell <code>grep</code>, <code>rg</code>, and <code>find</code> dump unbudgeted raw text—comments, string literals, test fixtures, import lines, and repeated file paths—straight into an LLM context window. <code>zqk grep --ast</code> eliminates that waste by design:</p>
+<ol><li><strong>Declarations Only, Zero Noise:</strong> Because comments, docstrings, string literals, and template literals are masked before extraction, <code>zqk grep --ast --kind func &quot;Parse&quot;</code> never wastes tokens on log messages, comments, or call sites.</li><li><strong>Compact File-Grouped Format (<code>-f compact</code> or <code>--compact</code>):</strong> Groups matches under each file header once instead of repeating long file paths on every line and avoids JSON key overhead:</li></ol>
+<pre><code class="language-text">   pkg/search/ast_python.go
+     30:[struct] PythonASTExtractor: type PythonASTExtractor struct{}
+     33:[func] NewPythonASTExtractor: func NewPythonASTExtractor() *PythonASTExtractor {
+     52:[method] (PythonASTExtractor) Extract: func (e *PythonASTExtractor) Extract(...)</code></pre>
+<ol><li><strong>Automatic &amp; Explicit Token Caps (<code>--max-tokens</code>):</strong></li></ol>
+<ul><li><code>-f compact</code> and <code>-f json</code> automatically enforce <code>DefaultMaxTokens</code> (<code>4000</code> tokens, estimated at 4 UTF-8 bytes per token) even when <code>--max-tokens</code> is omitted.</li><li>For tight multi-agent prompts, set <code>--max-tokens 2000</code> (or <code>1000</code> for quick triage).</li><li>When results exceed the budget, <code>zqk grep</code> truncates cleanly and emits an explicit footer (<code># ... truncated (showing X of Y matches in A of B files; max_tokens budget reached)</code>) in compact mode or <code>&quot;truncated&quot;: true</code> in JSON mode so agents know to narrow their query rather than assuming completeness.</li></ul>
+<ol><li><strong>Progressive Narrowing Workflow for Agents:</strong></li></ol>
+<ul><li><strong>Step 1 (Map structure):</strong> Run <code>zqk grep --ast --kind type &lt;path&gt; -f compact --max-tokens 2000</code> to discover key domain types/classes/structs/traits.</li><li><strong>Step 2 (Inspect surface area):</strong> Run <code>zqk grep --ast --recv &lt;Type&gt; -f compact</code> to list all methods on the target type.</li><li><strong>Step 3 (Trace impact):</strong> Use <code>zqk grep --refs &lt;Sym&gt;</code>, <code>--callers &lt;Sym&gt;</code>, <code>--callees &lt;Sym&gt;</code>, or <code>--impact &lt;Sym&gt; --depth 2</code> when you need cross-file relationships.</li><li><strong>Step 4 (Targeted read):</strong> Open only the exact file and line range returned by <code>zqk grep</code>.</li></ul>
+<hr>
+<h2>6. Fail-Closed Boundary &amp; Safety Guarantees</h2>
+<p>Every AST extractor in <code>pkg/search</code> enforces strict fail-closed invariants so untrusted repositories, minified bundles, binary blobs, or adversarial inputs can never crash or stall <code>zqk grep</code>:</p>
+<table><thead><tr><th>Safety Invariant</th><th>Enforcement Mechanism</th><th>Default Limit / Behavior</th></tr></thead><tbody><tr><td><strong>File-size cap</strong></td><td><code>isUnsafeASTInput</code> (<code>DefaultMaxASTFileBytes</code>)</td><td><strong>4 MiB</strong> (<code>4 * 1024 * 1024</code> bytes). Files exceeding the cap fail closed (skipped cleanly without panic or OOM).</td></tr><tr><td><strong>Single-line length cap</strong></td><td>Line guard (<code>DefaultMaxASTLineBytes</code>)</td><td><strong>64 KiB</strong> (<code>64 * 1024</code> bytes). Minified or adversarial lines exceeding the cap are skipped so regex matching cannot stall.</td></tr><tr><td><strong>Binary / NUL-byte skipping</strong></td><td><code>isUnsafeASTInput</code> (<code>bytes.IndexByte(data, 0) != -1</code>)</td><td>Files containing NUL bytes are immediately skipped without attempting text or AST extraction.</td></tr><tr><td><strong>Path containment</strong></td><td><code>isUnsafeASTPath</code></td><td>Rejects empty paths, NUL-containing paths, and any path containing parent-directory traversal segments (<code>..</code>).</td></tr><tr><td><strong>Malformed syntax resilience</strong></td><td>Non-fatal <code>go/parser</code> errors &amp; clamped brace/indent stacks</td><td>Partial syntax, template files, or unbalanced braces/quotes never panic; brace depth is clamped at <code>0</code> and lexers finish deterministically.</td></tr><tr><td><strong>Deterministic ordering</strong></td><td><code>sortMatchesDeterministically</code></td><td>All matches are sorted lexicographically by <code>(File, Line, Column, SymbolKind, SymbolName)</code> so CLI, compact, and JSON outputs are byte-for-byte stable across concurrent worker schedules.</td></tr><tr><td><strong>Gitignore &amp; vendor hygiene</strong></td><td>Repository walker defaults</td><td>Respects <code>.gitignore</code>, skips hidden dot-directories and <code>vendor/</code> by default (opt-in via <code>--no-ignore</code>, <code>--hidden</code>, <code>--vendor</code>).</td></tr></tbody></table>
+<hr>
+<h2>7. Related Documentation</h2>
+<ul><li><a href="../architecture/ADR_POLYGLOT_AST_CALLGRAPH_AND_IMPACT_ENGINE.md">ADR: Zero-CGO Polyglot AST Call-Graph &amp; Transitive Impact Engine</a></li><li><a href="./ZGREP_POLYGLOT_AND_PILOT_ROI_GUIDE.md">Polyglot <code>zgrep</code> AST Search, Agent Compliance &amp; Pilot ROI Guide</a></li><li><a href="./CLI_GREP_SUBSYSTEM_GUIDE.md">CLI Grep Subsystem Guide</a></li></ul>
+      </div>
+    </article>
+  </main>
+  <script src="../../search/search-index.js?v=4300baf14"></script>
+</body>
+</html>

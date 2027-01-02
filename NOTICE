@@ -1,0 +1,118 @@
+ZQK
+Copyright 2025–2026 ZQK Contributors
+
+This product includes software developed for the ZQK project.
+This source tree is licensed under the Apache License, Version 2.0.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+========================================================================
+Third-Party Software Licenses and Notices
+========================================================================
+This software includes the following third-party dependencies, each licensed
+under its own permissive open source terms:
+
+1. github.com/robfig/cron/v3
+   License: MIT License
+   Copyright (c) 2012 Rob Figueiredo
+
+2. github.com/spf13/cobra
+   License: Apache License 2.0
+   Copyright (c) 2013-2023 Steve Francia and Cobra Contributors
+
+3. github.com/spf13/pflag
+   License: BSD 3-Clause License
+   Copyright (c) 2012 Alex Ogier
+   Copyright (c) 2012 The Go Authors
+
+4. github.com/golang-jwt/jwt/v5
+   License: MIT License
+   Copyright (c) 2012 Dave Grijalva
+   Copyright (c) 2021 golang-jwt maintainers
+
+5. github.com/neo4j/neo4j-go-driver/v5
+   License: Apache License 2.0
+   Copyright (c) "Neo4j" Neo4j Sweden AB
+
+6. github.com/jedib0t/go-pretty/v6
+   License: MIT License
+   Copyright (c) 2018 jedib0t
+
+7. github.com/santhosh-tekuri/jsonschema/v5
+   License: Apache License 2.0
+   Copyright (c) 2019 Santhosh Tekuri
+
+8. github.com/fatih/color
+   License: MIT License
+   Copyright (c) 2013 Fatih Arslan
+
+9. github.com/briandowns/spinner
+   License: Apache License 2.0
+   Copyright (c) 2022 Brian J. Downs
+
+   This product may include a number of subcomponents with separate copyright
+   notices and license terms. Your use of these subcomponents is subject to
+   the terms and conditions of the subcomponent's license, as noted in the
+   LICENSE file.
+
+10. github.com/stretchr/testify
+    License: MIT License
+    Copyright (c) 2012-2020 Mat Ryer, Tyler Bunnell and contributors
+
+11. github.com/fsnotify/fsnotify
+    License: BSD 3-Clause License
+    Copyright (c) 2012 The Go Authors
+    Copyright (c) fsnotify Authors
+
+12. github.com/shirou/gopsutil/v3
+    License: BSD 3-Clause License
+    Copyright (c) 2014, WAKAYAMA Shirou
+    Copyright (c) 2009 The Go Authors
+
+13. gopkg.in/yaml.v3
+    License: MIT License / Apache License 2.0
+    Copyright (c) 2006-2011 Kirill Simonov
+    Copyright (c) 2011-2019 Canonical Ltd
+
+    Apache-2.0 NOTICE:
+    Copyright 2011-2016 Canonical Ltd.
+
+14. golang.org/x/crypto
+    License: BSD 3-Clause License
+    Copyright 2009 The Go Authors
+
+15. golang.org/x/sync
+    License: BSD 3-Clause License
+    Copyright 2009 The Go Authors
+
+16. golang.org/x/sys
+    License: BSD 3-Clause License
+    Copyright 2009 The Go Authors
+
+17. golang.org/x/term
+    License: BSD 3-Clause License
+    Copyright 2009 The Go Authors
+
+18. golang.org/x/tools
+    License: BSD 3-Clause License
+    Copyright 2009 The Go Authors
+
+19. github.com/google/go-cmp
+    License: BSD 3-Clause License
+    Copyright (c) 2017 The Go Authors
+
+20. github.com/joho/godotenv
+    License: MIT License
+    Copyright (c) 2013 John Barton
+
+21. github.com/mitchellh/go-ps
+    License: MIT License
+    Copyright (c) 2014 Mitchell Hashimoto
+
+22. go.uber.org/goleak
+    License: MIT License
+    Copyright (c) 2018 Uber Technologies, Inc.
+
+23. github.com/mattn/go-runewidth
+    License: MIT License
+    Copyright (c) 2016 Yasuhiro Matsumoto
